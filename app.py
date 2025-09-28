@@ -32,7 +32,7 @@ deep_percentage = st.slider(
 light_percentage = st.slider(
     "Persentase Tidur Light (%)",
     0.0, 100.0, 0.0,
-    help="Light Sleep adalah  fase tidur awal di mana tubuh mulai beristirahat tapi belum sepenuhnya tidur lelap "
+    help="Light Sleep adalah fase tidur awal di mana tubuh mulai beristirahat tapi belum sepenuhnya tidur lelap "
 )
 awakenings = st.slider("Jumlah Terbangun Saat Tidur", 0, 10, 0)
 
@@ -55,6 +55,34 @@ def rekomendasi_tidur(usia, kafein, alkohol, merokok, olahraga):
     if olahraga >= 3: durasi -= 0.3
     elif olahraga == 0: durasi += 0.3
     return round(max(7.0, min(durasi, 9.0)), 1)
+
+# Fungsi skor gaya hidup
+def skor_gaya_hidup(caffeine, alcohol, smoking_encoded, exercise):
+    skor = 0
+    
+    # Olahraga
+    if exercise >= 3:
+        skor += 3
+    elif 1 <= exercise <= 2:
+        skor += 2
+    
+    # Kafein
+    if caffeine <= 1:
+        skor += 3
+    elif 2 <= caffeine <= 3:
+        skor += 2
+
+    # Alkohol
+    if alcohol == 0:
+        skor += 3
+    elif 1 <= alcohol <= 2:
+        skor += 2
+
+    # Merokok
+    if smoking_encoded == 0:  # Tidak merokok
+        skor += 3
+
+    return skor
 
 # Tombol prediksi
 if st.button("🔍 Prediksi Efisiensi Tidur"):
@@ -97,6 +125,18 @@ if st.button("🔍 Prediksi Efisiensi Tidur"):
             rekom = rekomendasi_tidur(age, caffeine, alcohol, smoking_encoded, exercise)
             st.markdown("### 🕒 Rekomendasi Durasi Tidur:")
             st.info(f"Disarankan tidur selama **{rekom} jam** per malam.")
+
+            # Skor gaya hidup
+            skor = skor_gaya_hidup(caffeine, alcohol, smoking_encoded, exercise)
+            if skor >= 9:
+                kategori = "Sehat"
+            elif skor >= 5:
+                kategori = "Sedang"
+            else:
+                kategori = "Berisiko"
+
+            st.markdown("### 🧮 Skor Gaya Hidup:")
+            st.info(f"Skor Anda: **{skor} / 12** → {kategori}")
 
         except Exception as e:
             st.error(f"❌ Terjadi kesalahan saat memprediksi: {e}")
